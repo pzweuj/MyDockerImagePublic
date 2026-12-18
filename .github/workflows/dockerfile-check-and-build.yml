@@ -12,6 +12,8 @@ env:
 jobs:
   detect-changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       changed_files: ${{ steps.detect.outputs.changed_files }}
     steps:
@@ -53,6 +55,9 @@ jobs:
     needs: detect-changes
     if: ${{ contains(needs.detect-changes.outputs.changed_files, 'Dockerfile') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -61,8 +66,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_PAT }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push images
         run: |
